@@ -61,10 +61,17 @@ self.addEventListener('fetch', (event) => {
   // Handle SPA navigation requests
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => {
-        console.log('[SW] Serving offline index.html fallback for navigation');
-        return caches.match('/index.html');
-      })
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 404) {
+            return caches.match('/index.html').then((cached) => cached || res);
+          }
+          return res;
+        })
+        .catch(() => {
+          console.log('[SW] Serving offline index.html fallback for navigation');
+          return caches.match('/index.html');
+        })
     );
     return;
   }

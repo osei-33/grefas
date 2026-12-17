@@ -33,7 +33,7 @@ function EnforceHomeOnRefresh() {
       const navEntries = performance.getEntriesByType('navigation');
       const navType = navEntries.length > 0 ? (navEntries[0] as PerformanceNavigationTiming).type : '';
       const isExplicitReload = navType === 'reload' || (window.performance as any)?.navigation?.type === 1;
-      const isSessionRefresh = navType !== 'back_forward' && sessionStorage.getItem('grefas_page_refresh') === 'true';
+      const isSessionRefresh = (!navType || navType === 'reload') && sessionStorage.getItem('grefas_page_refresh') === 'true';
 
       isReload = Boolean(isExplicitReload || isSessionRefresh);
       sessionStorage.removeItem('grefas_page_refresh');
@@ -101,6 +101,8 @@ function AnimatedRoutes() {
             <Route path="/our-work" element={<Navigate to="/portfolio" replace />} />
 
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/gallery/*" element={<Gallery />} />
+            <Route path="/Gallery" element={<Navigate to="/gallery" replace />} />
             <Route path="/media" element={<Navigate to="/gallery" replace />} />
             <Route path="/photos" element={<Navigate to="/gallery" replace />} />
             <Route path="/videos" element={<Navigate to="/gallery" replace />} />

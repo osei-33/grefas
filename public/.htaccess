@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Allow existing files and directories (e.g. /assets/*, /gallery/index.html, /sitemap.xml, /robots.txt)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Rewrite all SPA routes (e.g. /gallery, /services, /verify-letter/*) to index.html
+  RewriteRule ^ /index.html [L]
+</IfModule>
+
+# Fallback if mod_rewrite is disabled
+ErrorDocument 404 /index.html

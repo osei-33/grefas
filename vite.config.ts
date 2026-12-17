@@ -1,7 +1,132 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig, loadEnv, type Plugin} from 'vite';
+
+const STATIC_SPA_ROUTES: Array<{ route: string; title: string; description: string }> = [
+  {
+    route: '/gallery',
+    title: 'Photo & Video Gallery | Grefas Consult & Entertainment',
+    description: 'Experience our high-energy corporate galas, behind-the-scenes film sets, and community cultural events in Nyinahin-Ashanti, Ghana.',
+  },
+  {
+    route: '/media',
+    title: 'Photo & Video Gallery | Grefas Consult & Entertainment',
+    description: 'Experience our photo and video gallery showcase at Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/photos',
+    title: 'Photo & Video Gallery | Grefas Consult & Entertainment',
+    description: 'Browse official event and production photos at Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/videos',
+    title: 'Photo & Video Gallery | Grefas Consult & Entertainment',
+    description: 'Watch production reels, comedy skits, and event highlights at Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/about',
+    title: 'About Us & Company History | Grefas Consult & Entertainment',
+    description: 'Learn about Grefas Consult & Entertainment, our history in Nyinahin-Ashanti, our executive leadership, and community impact.',
+  },
+  {
+    route: '/services',
+    title: 'Our Services - Business Advisory & Entertainment | Grefas Consult & Entertainment',
+    description: 'Explore Grefas Consult & Entertainment service offerings: corporate advisory, photography & videography, movie production, and talent recruitment.',
+  },
+  {
+    route: '/portfolio',
+    title: 'Portfolio & Creative Productions | Grefas Consult & Entertainment',
+    description: 'Browse completed advisory cases, films, media campaigns, and cultural productions by Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/team',
+    title: 'Our Expert Team & Advisors | Grefas Consult & Entertainment',
+    description: 'Meet the experienced team of business strategists, casting directors, and producers at Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/booking',
+    title: 'Book an Appointment or Consultation | Grefas Consult & Entertainment',
+    description: 'Schedule an appointment with Grefas Consult & Entertainment experts in Nyinahin-Ashanti.',
+  },
+  {
+    route: '/contact',
+    title: 'Contact Us & Nyinahin Office Location | Grefas Consult & Entertainment',
+    description: 'Contact Grefas Consult & Entertainment in Nyinahin-Ashanti, Ashanti Region, Ghana.',
+  },
+  {
+    route: '/sponsorship',
+    title: 'Sponsor Us & Donate - Youth & Creative Arts | Grefas Consult & Entertainment',
+    description: 'Support budding young African actors, filmmakers, and creative innovators in Ghana.',
+  },
+  {
+    route: '/work-with-us',
+    title: 'Work With Us - Careers & Auditions | Grefas Consult & Entertainment',
+    description: 'Explore career opportunities, audition calls, and internships at Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/my-applications',
+    title: 'My Applications & Talent Portal | Grefas Consult & Entertainment',
+    description: 'Check the review status of your job, audition, or talent application with Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/privacy-policy',
+    title: 'Privacy Policy, Terms of Service & Refund Guarantees | Grefas Consult & Entertainment',
+    description: 'Read the official Privacy Policy, Terms of Service, and Refund Guarantee of Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/verify-letter',
+    title: 'Official Document Verification | Grefas Consult & Entertainment',
+    description: 'Verify the authenticity of official letters, agreements, and team member IDs issued by Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/verify',
+    title: 'Official Document Verification | Grefas Consult & Entertainment',
+    description: 'Verify the authenticity of official letters, agreements, and team member IDs issued by Grefas Consult & Entertainment.',
+  },
+  {
+    route: '/letter-verify',
+    title: 'Official Document Verification | Grefas Consult & Entertainment',
+    description: 'Verify the authenticity of official letters, agreements, and team member IDs issued by Grefas Consult & Entertainment.',
+  },
+];
+
+function spaStaticRoutesPlugin(): Plugin {
+  return {
+    name: 'grefas-spa-static-routes',
+    closeBundle() {
+      const distDir = path.resolve(__dirname, 'dist');
+      const indexFile = path.join(distDir, 'index.html');
+      if (!fs.existsSync(indexFile)) return;
+
+      const baseHtml = fs.readFileSync(indexFile, 'utf-8');
+
+      // Ensure 404.html exists as universal static fallback
+      fs.writeFileSync(path.join(distDir, '404.html'), baseHtml, 'utf-8');
+
+      // Create clean route/index.html files with route-specific SEO tags
+      for (const entry of STATIC_SPA_ROUTES) {
+        const cleanRoute = entry.route.replace(/^\/+|\/+$/g, '');
+        if (!cleanRoute) continue;
+        const canonical = `https://grefasconsultandentertainment.com/${cleanRoute}`;
+        const routeHtml = baseHtml
+          .replace(/<title>.*?<\/title>/i, `<title>${entry.title}</title>`)
+          .replace(/<meta\s+name="description"\s+content=".*?"/i, `<meta name="description" content="${entry.description}"`)
+          .replace(/<link\s+rel="canonical"\s+href=".*?"/i, `<link rel="canonical" href="${canonical}"`)
+          .replace(/<meta\s+property="og:title"\s+content=".*?"/i, `<meta property="og:title" content="${entry.title}"`)
+          .replace(/<meta\s+property="og:description"\s+content=".*?"/i, `<meta property="og:description" content="${entry.description}"`)
+          .replace(/<meta\s+property="og:url"\s+content=".*?"/i, `<meta property="og:url" content="${canonical}"`)
+          .replace(/<meta\s+name="twitter:title"\s+content=".*?"/i, `<meta name="twitter:title" content="${entry.title}"`)
+          .replace(/<meta\s+name="twitter:description"\s+content=".*?"/i, `<meta name="twitter:description" content="${entry.description}"`);
+
+        const targetDir = path.join(distDir, cleanRoute);
+        fs.mkdirSync(targetDir, { recursive: true });
+        fs.writeFileSync(path.join(targetDir, 'index.html'), routeHtml, 'utf-8');
+      }
+    },
+  };
+}
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
@@ -20,7 +145,7 @@ export default defineConfig(({mode}) => {
   console.log('====================================================');
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), spaStaticRoutesPlugin()],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       'import.meta.env.VITE_PAYSTACK_PUBLIC_KEY': JSON.stringify(vitePaystackPublicKey),
